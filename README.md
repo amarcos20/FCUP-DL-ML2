@@ -110,6 +110,7 @@ python -m src.predict --wav-dir $D/test_data --models rnn_final_s42 rnn_final_s1
 | Does data augmentation help? | `--no-spec-augment --no-random-crop` | `{cnn,rnn}_noaug_s{42,1,2,3}` |
 | Demographics from the start? | wide branch, `--demo age height` (`src/demographics.py`) | `{cnn,rnn}_demo_s{42,1,2,3}` |
 | Demographics on top of the audio model? | stacking, `src/stacking.py` (no retraining) | `stack_{cnn,rnn}/` |
+| Sensitivity of the RNN to lr and dropout (not a tuning; nothing adopted) | `--lr 3e-4`; `--dropout 0.5 --rnn-dropout 0.5` (`scripts/submit_sensitivity.sh`) | `rnn_lr3e-4_s*`, `rnn_do05_s*`: WA 0.762 / 0.761 vs 0.767 |
 | Final model of the hidden set | RNN retrained with the test fold, `--include-test` | `rnn_final_s{42,1,2,3}` |
 
 The demographic fields (age group + height) were chosen in `notebooks/01_eda.ipynb` §10. Every number is
@@ -119,6 +120,7 @@ recomputed from `oof.csv` (`src/compare_runs.py`, notebook 07). On Deucalion (`A
 export PROJ=/projects/F202500007HPCVLABUPORTO/amarcos.up ACC=<account_g>
 bash scripts/submit_experiments.sh        # 16 trainings + stacking + comparisons (or one block: noaug | demo | stack)
 bash scripts/submit_final.sh rnn          # final model + hidden-set prediction
+bash scripts/submit_sensitivity.sh     # RNN sensitivity to lr / dropout (8 trainings + comparison)
 ```
 
 `submit_final.sh` trains 4 seeds with `--include-test` (the 189 test patients join the training set of every
