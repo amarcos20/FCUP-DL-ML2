@@ -1,0 +1,59 @@
+{
+  "wa_mean": 0.7349106359819151,
+  "wa_std": 0.048038210650252544,
+  "wa_pooled": 0.7348220516399162,
+  "recall": {
+    "Present": 0.7832167832167832,
+    "Unknown": 0.05555555555555555,
+    "Absent": 0.8705035971223022
+  },
+  "confusion": [
+    [
+      112,
+      6,
+      50
+    ],
+    [
+      1,
+      3,
+      22
+    ],
+    [
+      30,
+      45,
+      484
+    ]
+  ],
+  "cfg": {
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "batch_size": 128,
+    "max_epochs": 50,
+    "patience": 8,
+    "weight_power": 1.0,
+    "dropout": 0.3,
+    "spec_augment": true,
+    "random_crop": true,
+    "label_col": "rec_label",
+    "num_workers": 16,
+    "seed": 2,
+    "monitor": "loss",
+    "scheduler": "none",
+    "plateau_patience": 3,
+    "lr_factor": 0.1,
+    "demo_features": [],
+    "n_demo": 0,
+    "demo_hidden": 16,
+    "include_test": false,
+    "cell": "gru",
+    "hidden": 64,
+    "layers": 2,
+    "bidirectional": true,
+    "pool": "mean",
+    "rnn_dropout": 0.3
+  },
+  "thresholds": [
+    0.575,
+    0.8
+  ]
+}
