@@ -2,7 +2,7 @@
 
 The two final classifiers are in `results/cnn/` and `results/rnn/`. Everything here was trained with the
 same folds and evaluated with the same protocol (`src.evaluate`), and is only used for comparison in
-`notebooks/06_cnn_rnn.ipynb` and `reports/report.pdf`.
+`notebooks/06_cnn_rnn.ipynb` (and in the slides).
 
 | Folder | What | WA (5-fold CV, CNN / RNN) | Outcome |
 |---|---|---|---|
@@ -14,8 +14,8 @@ same folds and evaluated with the same protocol (`src.evaluate`), and is only us
 | `hearheart_arch` | Challenge 2022 winner's network with our input and training | 0.715 | literature comparison |
 | `hearheart` | Challenge 2022 winner's full recipe, re-implemented | 0.750 | literature comparison |
 
-Final models for reference: CNN 0.767, RNN 0.761. **Adoption rule, fixed before seeing the results**
-(`MIN_GAIN` in `reports/make_report.py`): a change is kept only if it raises the mean WA by more than 0.02
+Final models for reference (seed 42, `cnn` and `rnn`): CNN 0.767, RNN 0.761. **Adoption rule, fixed before seeing the
+results** (applied by `src/compare_runs.py`): a change is kept only if it raises the mean WA by more than 0.02
 (about one fold standard deviation) and wins in at least 4 of the 5 folds; otherwise the simpler version stays.
 No iteration passed it (the best, `cnn_plateau_wa`, gains +0.006).
 

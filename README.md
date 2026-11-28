@@ -49,7 +49,7 @@ folds). The hidden-set submission is therefore the **RNN, audio only, 4 seeds re
 | code (`src/`), notebooks with their outputs, SLURM scripts | the CirCor dataset (`data/`): download it with `download_data.py` |
 | `splits/split.csv` (the patient-level split used everywhere) | pre-processed arrays (`data/processed/`, rebuilt by `src.prepare_data`) |
 | per run: `oof.csv`, `cv_summary.json`, `history_fold*.csv` | **trained models (`fold*.pt`)**: retrain them to predict (see below) |
-| EDA figures, the slides (`ML2_PL3 G08.pdf`) | the hidden test set of the bonus (`data/hidden/`) |
+| EDA figures, the slides (`Deteção de sopros cardíacos — PL3 G08.pdf`) | the hidden test set of the bonus (`data/hidden/`) |
 | `submission/PL3_G08_test_results.csv` (bonus predictions) | training logs, local notes, papers we did not implement |
 
 The cross-validation numbers (WA, confusion matrices, thresholds, comparisons) are recomputed from the committed
@@ -181,5 +181,5 @@ src/
 | `scripts/` | SLURM jobs for Deucalion and `fetch_deucalion.sh` |
 | `splits/split.csv` | `patient_id, murmur, group, fold`: fold `-1` = test, `0..4` = CV folds |
 | `literature/` | dataset and Challenge papers, the re-implemented HearHeart paper, `README.md` with the reviewed literature |
-| `ML2_PL3 G08.pdf` | the slides of the presentation |
+| `Deteção de sopros cardíacos — PL3 G08.pdf` | the slides of the presentation (10 min + appendix) |
 | `AC2_Project_20262027.pdf` | project statement |
