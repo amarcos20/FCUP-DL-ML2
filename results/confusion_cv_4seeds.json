@@ -1,0 +1,135 @@
+{
+  "note": "rows = predicted, columns = true (Present, Unknown, Absent); 4-seed ensembles (42, 1, 2, 3). cv: 753 patients, nested thresholds; test: fold -1, 189 patients, copied from results/test_fold_4seeds.json (ensemble_4_seeds)",
+  "CNN": {
+    "cv": {
+      "runs": [
+        "cnn",
+        "cnn_s1",
+        "cnn_s2",
+        "cnn_s3"
+      ],
+      "wa_mean_folds": 0.7628,
+      "wa_std_folds": 0.032,
+      "wa_pooled": 0.7627,
+      "recall": {
+        "Present": 0.79,
+        "Unknown": 0.278,
+        "Absent": 0.869
+      },
+      "confusion_pred_rows_true_cols": [
+        [
+          113,
+          7,
+          45
+        ],
+        [
+          1,
+          15,
+          28
+        ],
+        [
+          29,
+          32,
+          483
+        ]
+      ],
+      "n_patients": 753
+    },
+    "test": {
+      "thresholds": [
+        0.475,
+        0.675
+      ],
+      "wa": 0.7562,
+      "recall": {
+        "Present": 0.778,
+        "Unknown": 0.214,
+        "Absent": 0.892
+      },
+      "confusion_pred_rows_true_cols": [
+        [
+          28,
+          1,
+          9
+        ],
+        [
+          0,
+          3,
+          6
+        ],
+        [
+          8,
+          10,
+          124
+        ]
+      ],
+      "n_patients": 189
+    }
+  },
+  "RNN": {
+    "cv": {
+      "runs": [
+        "rnn",
+        "rnn_s1",
+        "rnn_s2",
+        "rnn_s3"
+      ],
+      "wa_mean_folds": 0.7671,
+      "wa_std_folds": 0.0426,
+      "wa_pooled": 0.7669,
+      "recall": {
+        "Present": 0.832,
+        "Unknown": 0.185,
+        "Absent": 0.853
+      },
+      "confusion_pred_rows_true_cols": [
+        [
+          119,
+          8,
+          51
+        ],
+        [
+          1,
+          10,
+          31
+        ],
+        [
+          23,
+          36,
+          474
+        ]
+      ],
+      "n_patients": 753
+    },
+    "test": {
+      "thresholds": [
+        0.425,
+        0.7
+      ],
+      "wa": 0.8144,
+      "recall": {
+        "Present": 0.889,
+        "Unknown": 0.357,
+        "Absent": 0.856
+      },
+      "confusion_pred_rows_true_cols": [
+        [
+          32,
+          1,
+          13
+        ],
+        [
+          1,
+          5,
+          7
+        ],
+        [
+          3,
+          8,
+          119
+        ]
+      ],
+      "n_patients": 189
+    }
+  }
+}
