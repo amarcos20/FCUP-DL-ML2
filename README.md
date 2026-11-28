@@ -12,13 +12,19 @@ Present gives WA 0.50, the baseline to beat.
 The two classifiers of the project get the same input (log-mel spectrogram of 4 s windows) and the same training
 and evaluation.
 
-| Model | Code | WA, 5-fold CV (753 patients) | WA, test fold (189 patients, evaluated once) |
+| Model | Code | WA, 5-fold CV (753 patients), 4-seed ensemble | WA, test fold (189 patients), 4-seed ensemble |
 |---|---|---|---|
-| **CNN 2D** (4 strided conv blocks, 106 k parameters) | `src/models/cnn.py` | **0.767 ± 0.021** | 0.751 |
-| **RNN** (2-layer bidirectional GRU, 116 k parameters) | `src/models/rnn.py` | **0.761 ± 0.037** | 0.789 |
+| **CNN 2D** (4 strided conv blocks, 106 k parameters) | `src/models/cnn.py` | **0.763 ± 0.032** | 0.756 |
+| **RNN** (2-layer bidirectional GRU, 116 k parameters) | `src/models/rnn.py` | **0.767 ± 0.043** | **0.814** |
 
-Patient-level confusion matrices, per-class recall and final thresholds are in `results/{cnn,rnn}/cv_summary.json`
-and in `reports/report.pdf`; the test-fold matrices are in the last cell of `notebooks/06_cnn_rnn.ipynb`.
+Each model is the ensemble of 4 seeds (42, 1, 2, 3; runs `cnn, cnn_s1..s3` and `rnn, rnn_s1..s3`); ± is the standard
+deviation over the 5 CV folds. For reference, the first single-seed runs (seed 42, `results/cnn`, `results/rnn`) gave
+CV 0.767 ± 0.021 / 0.761 ± 0.037 and test fold 0.751 / 0.789. Between seeds the CV WA varies 0.015 (CNN) and 0.006
+(RNN): the adoption rule cannot separate the two models, and the RNN was chosen for its stability across seeds.
+
+Patient-level confusion matrices (CV and test fold, rows = predicted, columns = true):
+`python -m src.confusion_tables` -> `results/confusion_cv_4seeds.json`. Per-class recall and final thresholds of
+each run are in `results/<run>/cv_summary.json`.
 
 For comparison (same folds and evaluation, in `results/experiments/`): the MLP we started with, 0.648 ± 0.026;
 HearHeart, winner of the Challenge, re-implemented from its official code, 0.750 ± 0.030.
@@ -43,12 +49,13 @@ folds). The hidden-set submission is therefore the **RNN, audio only, 4 seeds re
 | code (`src/`), notebooks with their outputs, SLURM scripts | the CirCor dataset (`data/`): download it with `download_data.py` |
 | `splits/split.csv` (the patient-level split used everywhere) | pre-processed arrays (`data/processed/`, rebuilt by `src.prepare_data`) |
 | per run: `oof.csv`, `cv_summary.json`, `history_fold*.csv` | **trained models (`fold*.pt`)**: retrain them to predict (see below) |
-| EDA figures, `reports/report.pdf` and the script that builds it | the hidden test set of the bonus (`data/hidden/`) |
+| EDA figures, the slides (`ML2_PL3 G08.pdf`) | the hidden test set of the bonus (`data/hidden/`) |
 | `submission/PL3_G08_test_results.csv` (bonus predictions) | training logs, local notes, papers we did not implement |
 
 The cross-validation numbers (WA, confusion matrices, thresholds, comparisons) are recomputed from the committed
-`oof.csv` files, so they can be checked without the models. Only the test-fold cell and the attention analysis of
-the report load the fold models; their outputs are saved in the notebook and in `reports/report.pdf`.
+`oof.csv` files, so they can be checked without the models. Only the test-fold evaluation (`src.test_fold`) and the
+attention analysis of `notebooks/06_cnn_rnn.ipynb` load the fold models; their outputs are saved in
+`results/test_fold_4seeds.json` and in the notebook.
 
 ## Setup
 
@@ -120,7 +127,7 @@ recomputed from `oof.csv` (`src/compare_runs.py`, notebook 07). On Deucalion (`A
 export PROJ=/projects/F202500007HPCVLABUPORTO/amarcos.up ACC=<account_g>
 bash scripts/submit_experiments.sh        # 16 trainings + stacking + comparisons (or one block: noaug | demo | stack)
 bash scripts/submit_final.sh rnn          # final model + hidden-set prediction
-bash scripts/submit_sensitivity.sh     # RNN sensitivity to lr / dropout (8 trainings + comparison)
+bash scripts/submit_sensitivity.sh   # RNN sensitivity to lr / dropout (8 trainings + comparison)
 ```
 
 `submit_final.sh` trains 4 seeds with `--include-test` (the 189 test patients join the training set of every
@@ -131,24 +138,18 @@ the thresholds tuned on their averaged out-of-fold predictions and writes `submi
 ## Evaluation protocol
 
 - Split by patient, stratified by class; the 70 children recorded in both campaigns (`Additional ID`) stay together.
-- 20% of the patients (189) form the **test fold**, evaluated once at the end with the frozen models
-  (git tag `modelo-final`, `RUN_TEST` cell of `notebooks/06_cnn_rnn.ipynb`).
+- 20% of the patients (189) form the **test fold**. It was looked at twice, both times with frozen models: on
+  2026-11-13, once, with the seed-42 models only (CNN 0.751, RNN 0.789); after that every decision was taken by CV
+  only; at the end, once, with the chosen configuration (4-seed ensembles, thresholds tuned on their out-of-fold CV
+  predictions): `python -m src.test_fold` -> `results/test_fold_4seeds.json` (CNN 0.756, RNN 0.814). The script also
+  recomputes the seed-42 numbers as a check. The `rnn_final_s*` models of the bonus were trained with the test fold
+  and cannot be evaluated on it.
 - The other 753 patients form 5 CV folds; we report the mean ± std of the WA over the folds.
 - Normalisation statistics come from the training folds only; the decision thresholds of each fold are tuned on the
   other 4 folds (nested). Early stopping does use the validation fold, so the CV WA is slightly optimistic; the test
   fold shows the effect is small.
 - From windows to patients: mean over the windows of a recording, maximum over the recordings of a patient, then
   Present if P(Present) ≥ t1, else Unknown if P(Unknown) ≥ t2, else Absent.
-
-## Report
-
-```bash
-conda install -c conda-forge tectonic   # LaTeX engine (once); latexmk -xelatex also works
-python reports/make_report.py           # -> reports/report.pdf
-```
-
-A short report in Portuguese (data, pre-processing, the two models, iterations, results, comparison with the
-literature, conclusions, likely questions); every number is recomputed from `results/`.
 
 ## Layout
 
@@ -161,6 +162,8 @@ src/
 ├── predict.py                     predictions for new .wav files (bonus CSV)
 ├── demographics.py, stacking.py   demographic encoding; stacking of an audio model + demographics
 ├── compare_runs.py                comparison of runs / seed groups from their oof.csv
+├── confusion_tables.py            confusion matrices of the final CNN / RNN (CV + test fold) -> results/confusion_cv_4seeds.json
+├── test_fold.py                   evaluation of the final configurations on the test fold -> results/test_fold_4seeds.json
 └── models/
     ├── cnn.py, rnn.py             THE TWO FINAL CLASSIFIERS (training loop shared in cnn.py, 5-fold CV)
     ├── mlp.py                     first approach (experiment)
@@ -169,14 +172,14 @@ src/
 
 | Path | Contents |
 |---|---|
-| `notebooks/` | `01_eda`, `02_preprocessing`, `03_mlp`, `04_cnn`, `05_hearheart` (Challenge winner vs our CNN), `06_cnn_rnn` (the two classifiers, iterations, comparison of all models, test cell), `07_final_experiments` (augmentation, demographics, final model) |
+| `notebooks/` | `01_eda`, `02_preprocessing`, `03_mlp`, `04_cnn`, `05_hearheart` (Challenge winner vs our CNN), `06_cnn_rnn` (the two classifiers, iterations, comparison of all models), `07_final_experiments` (augmentation, demographics, final model), `08_ruido_selecao` (expected gain of picking the best of 20 configurations by chance) |
 | `results/cnn/`, `results/rnn/` (+ `_s1.._s3`) | the two classifiers, 4 seeds: `oof.csv`, `cv_summary.json`, `history_fold*.csv` |
 | `results/*_noaug_*`, `*_demo_*`, `stack_*`, `rnn_final_*`, `final_experiments/` | final experiments, submitted model and figures of notebook 07 |
 | `results/experiments/` | MLP, rejected iterations and HearHeart (see its README) |
 | `results/eda/`, `results/preprocessing/` | figures of notebooks 01 and 02 |
 | `submission/` | predictions on the hidden data, as submitted |
-| `reports/` | `make_report.py` → `report.pdf` |
 | `scripts/` | SLURM jobs for Deucalion and `fetch_deucalion.sh` |
 | `splits/split.csv` | `patient_id, murmur, group, fold`: fold `-1` = test, `0..4` = CV folds |
 | `literature/` | dataset and Challenge papers, the re-implemented HearHeart paper, `README.md` with the reviewed literature |
+| `ML2_PL3 G08.pdf` | the slides of the presentation |
 | `AC2_Project_20262027.pdf` | project statement |
